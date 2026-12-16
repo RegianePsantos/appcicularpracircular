@@ -1,0 +1,2004 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Grajaú Circular • Plataforma de Coleta Seletiva, Catadores (ASCAMARG) e Ecoponto Oficial da Secretaria Municipal de Meio Ambiente de Grajaú - MA.">
+  <title>Grajaú Circular • Conectando Moradores, Catadores e o Ecoponto SEMMA</title>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --green-deep: #064e3b;
+      --green-main: #10b981;
+      --green-bright: #059669;
+      --blue-pen: #0033cc;
+      --blue-pen-light: #1d4ed8;
+      --amber-warm: #d97706;
+      --bg-page: #f4f7fb;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #dbe3ef;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif; }
+
+    body {
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: linear-gradient(115deg, var(--green-deep) 0%, var(--green-bright) 52%, var(--blue-pen) 100%);
+      color: #ffffff;
+      padding: 14px 26px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 6px 24px rgba(6, 78, 59, 0.22);
+    }
+
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(255, 255, 255, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    .brand h1 { font-size: 1.22rem; font-weight: 800; letter-spacing: -0.02em; }
+    .brand span { font-size: 0.78rem; opacity: 0.94; display: block; margin-top: 1px; }
+
+    .header-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+
+    .user-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 7px 14px;
+      border-radius: 999px;
+    }
+
+    .telemetry-bar {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 8px 26px;
+      font-size: 0.77rem;
+      font-weight: 600;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .telemetry-bar strong { color: #34d399; }
+    .gps-pill-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #34d399;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      animation: pulseAnim 1.2s infinite alternate;
+    }
+    @keyframes pulseAnim { from { opacity: 0.35; transform: scale(0.85); } to { opacity: 1; transform: scale(1.2); } }
+
+    .hero-section {
+      max-width: 1460px;
+      width: calc(100% - 44px);
+      margin: 18px auto 0;
+      background: linear-gradient(125deg, #ffffff 0%, #ecfdf5 55%, #eff6ff 100%);
+      border: 1.5px solid #bae6fd;
+      border-radius: 20px;
+      padding: 20px 26px;
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 20px;
+      align-items: center;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.05);
+    }
+    @media (max-width: 960px) { .hero-section { grid-template-columns: 1fr; } }
+
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .tag-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #065f46;
+      border: 1px solid #86efac;
+    }
+    .tag-pill.blue { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+    .tag-pill.amber { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+
+    .hero-section h2 { font-size: 1.24rem; font-weight: 800; color: #0f172a; margin-bottom: 6px; line-height: 1.28; }
+    .hero-section p { font-size: 0.85rem; color: #334155; line-height: 1.55; margin-bottom: 12px; }
+
+    .ecoponto-highlight-box {
+      background: #ffffff;
+      border: 1.5px solid #10b981;
+      border-left: 5px solid #064e3b;
+      border-radius: 14px;
+      padding: 12px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ecoponto-highlight-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #064e3b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .accepted-items-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+    .item-chip {
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #f0fdf4;
+      color: #065f46;
+      border: 1px solid #bbf7d0;
+      padding: 3px 9px;
+      border-radius: 8px;
+    }
+
+    main {
+      max-width: 1460px;
+      width: 100%;
+      margin: 18px auto;
+      padding: 0 22px;
+      display: grid;
+      grid-template-columns: 1.24fr 0.76fr;
+      gap: 22px;
+      flex: 1;
+    }
+    @media (max-width: 1060px) { main { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      border-bottom: 1.5px solid #e2e8f0;
+      padding-bottom: 12px;
+      gap: 10px;
+    }
+    .card-header h2 { font-size: 1.05rem; font-weight: 800; color: var(--blue-pen); }
+
+    .map-wrapper {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid var(--blue-pen);
+      box-shadow: 0 8px 24px rgba(0, 51, 204, 0.14);
+    }
+
+    #map { height: 600px; width: 100%; z-index: 1; background: #e2e8f0; }
+
+    .map-search-overlay {
+      position: absolute;
+      top: 12px;
+      left: 52px;
+      right: 12px;
+      z-index: 500;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 230px;
+      background: rgba(255, 255, 255, 0.98);
+      border: 1.5px solid var(--blue-pen);
+      border-radius: 11px;
+      padding: 4px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
+    }
+    .search-box label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--green-deep);
+      white-space: nowrap;
+      text-transform: uppercase;
+    }
+    .search-box select {
+      border: none;
+      background: transparent;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: #0f172a;
+      padding: 5px 4px;
+      box-shadow: none;
+    }
+
+    .gps-hud-overlay {
+      position: absolute;
+      top: 64px;
+      right: 12px;
+      z-index: 500;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(6px);
+      color: #f8fafc;
+      border: 1.5px solid #3b82f6;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.74rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+      min-width: 225px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .gps-hud-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      color: #60a5fa;
+      text-transform: uppercase;
+      font-size: 0.68rem;
+    }
+    .gps-hud-coords { font-family: monospace; font-size: 0.78rem; color: #34d399; font-weight: 700; }
+    .gps-hud-meta { color: #cbd5e1; font-size: 0.7rem; }
+
+    .delivery-tracker-bar {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 500;
+      background: rgba(255, 255, 255, 0.97);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 12px 16px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.22);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .tracker-info { display: flex; flex-direction: column; gap: 3px; }
+    .tracker-title { font-size: 0.87rem; font-weight: 800; color: #0f172a; }
+    .tracker-sub { font-size: 0.76rem; color: #475569; font-weight: 600; }
+    .tracker-eta {
+      background: #ecfdf5;
+      border: 1.5px solid #10b981;
+      color: #065f46;
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-align: right;
+    }
+
+    .custom-svg-pin { background: transparent !important; border: none !important; }
+    .pin-container { position: relative; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; }
+    .pin-label-float {
+      position: absolute;
+      bottom: -14px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      white-space: nowrap;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+    }
+    .gps-pulse-ring {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2.5px solid #2563eb;
+      background: rgba(37, 99, 235, 0.2);
+      animation: radarWave 1.6s ease-out infinite;
+    }
+    @keyframes radarWave {
+      0% { transform: scale(0.55); opacity: 0.95; }
+      100% { transform: scale(1.85); opacity: 0; }
+    }
+    .route-line-animated { stroke-dasharray: 9, 9; animation: dashFlow 0.9s linear infinite; }
+    @keyframes dashFlow { to { stroke-dashoffset: -18; } }
+
+    .mode-switcher-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #e2e8f0;
+      padding: 5px;
+      border-radius: 12px;
+    }
+    .mode-tab {
+      border: none;
+      background: transparent;
+      padding: 9px 8px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.16s;
+      text-align: center;
+    }
+    .mode-tab.active {
+      background: #ffffff;
+      color: var(--blue-pen);
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.1);
+    }
+
+    .material-visual-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 6px;
+    }
+    @media (max-width: 480px) { .material-visual-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .mat-chip {
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 11px;
+      padding: 8px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.71rem;
+      font-weight: 800;
+      color: #334155;
+    }
+    .mat-chip.selected {
+      border-color: var(--green-bright);
+      background: #ecfdf5;
+      color: #065f46;
+      box-shadow: 0 3px 10px rgba(5, 150, 105, 0.16);
+    }
+
+    .catador-card {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 13px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .catador-card:hover { border-color: var(--green-bright); transform: translateY(-1px); }
+    .catador-top { display: flex; align-items: center; gap: 11px; }
+    .catador-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #064e3b, #10b981);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .catador-badges { display: flex; flex-wrap: wrap; gap: 5px; }
+    .c-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: #eff6ff;
+      color: #1e40af;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .swipe-card {
+      background: #f8fafc;
+      border: 2px solid rgba(0, 51, 204, 0.22);
+      border-radius: 14px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .dispatch-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .priority-tag {
+      background: var(--blue-pen);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+    .dist-tag {
+      background: #dcfce7;
+      color: #065f46;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .dispatch-actions { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 8px; margin-top: 4px; }
+
+    .admin-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9990;
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(4px);
+      display: flex;
+      justify-content: flex-end;
+    }
+    .admin-drawer-backdrop[hidden] { display: none; }
+
+    .admin-subfolder-drawer {
+      width: 100%;
+      max-width: 740px;
+      height: 100%;
+      background: #ffffff;
+      border-left: 3px solid var(--blue-pen);
+      box-shadow: -14px 0 40px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 24px;
+      gap: 16px;
+    }
+
+    .subfolder-breadcrumb {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-overlay[hidden] { display: none; }
+
+    .modal-box {
+      background: #ffffff;
+      border: 2px solid var(--blue-pen);
+      border-radius: 18px;
+      max-width: 540px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+    label { font-size: 0.78rem; font-weight: 700; color: var(--blue-pen); }
+    input, select, textarea {
+      padding: 9px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      outline: none;
+      background: #ffffff;
+      width: 100%;
+      color: #0f172a;
+    }
+    input:focus, select:focus { border-color: var(--blue-pen); box-shadow: 0 0 0 3px rgba(0, 51, 204, 0.14); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .row-2 { grid-template-columns: 1fr; } }
+
+    .btn {
+      padding: 9px 14px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.16s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--green-bright), var(--blue-pen)); color: #ffffff; }
+    .btn-primary:hover { opacity: 0.94; transform: translateY(-1px); }
+    .btn-green { background: #16a34a; color: #ffffff; }
+    .btn-green:hover { background: #15803d; }
+    .btn-blue { background: var(--blue-pen); color: #ffffff; }
+    .btn-danger { background: #dc2626; color: #ffffff; }
+    .btn-outline { background: #ffffff; color: var(--blue-pen); border: 1.5px solid var(--blue-pen); }
+    .btn-sm { padding: 6px 10px; font-size: 0.75rem; border-radius: 8px; }
+
+    .tabs-bar { display: flex; flex-wrap: wrap; gap: 5px; background: #e2e8f0; padding: 4px; border-radius: 10px; margin-bottom: 10px; }
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 7px 6px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: #ffffff; color: var(--blue-pen); }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: #f8fafc;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .dot-legend { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .kpi {
+      background: #f8fafc;
+      border: 1.5px solid rgba(0, 51, 204, 0.16);
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .kpi strong { display: block; font-size: 1.18rem; color: var(--blue-pen); font-weight: 800; }
+    .kpi span { font-size: 0.69rem; color: var(--green-deep); font-weight: 700; text-transform: uppercase; }
+
+    .list-container { display: flex; flex-direction: column; gap: 9px; max-height: 390px; overflow-y: auto; }
+    .item-card {
+      border: 1.5px solid #e2e8f0;
+      border-left: 4px solid var(--green-main);
+      border-radius: 11px;
+      padding: 11px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .badge { padding: 3px 8px; border-radius: 6px; font-size: 0.69rem; font-weight: 800; text-transform: uppercase; }
+    .st-aguardando { background: #fef3c7; color: #b45309; }
+    .st-atendimento { background: #dbeafe; color: var(--blue-pen); }
+    .st-concluida { background: #dcfce7; color: var(--green-deep); }
+    .item-meta { font-size: 0.8rem; color: var(--text-muted); line-height: 1.45; }
+    .system-note {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: var(--blue-pen);
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .admin-table-wrap { overflow-x: auto; border: 1px solid #cbd5e1; border-radius: 10px; max-height: 380px; }
+    table.admin-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; text-align: left; }
+    table.admin-table th { background: #f1f5f9; color: #0f172a; font-weight: 800; padding: 8px 10px; border-bottom: 1.5px solid #cbd5e1; position: sticky; top: 0; }
+    table.admin-table td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+
+    #toastContainer { position: fixed; bottom: 18px; right: 18px; z-index: 99999; display: flex; flex-direction: column; gap: 8px; }
+    .toast {
+      background: #0f172a;
+      border-left: 4px solid #10b981;
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
+    }
+
+    footer {
+      text-align: center;
+      padding: 16px 24px;
+      font-size: 0.78rem;
+      color: var(--blue-pen);
+      font-weight: 700;
+      border-top: 1px solid #cbd5e1;
+      background: #ffffff;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toastContainer"></div>
+
+  <!-- MODAL DE CADASTRO E ACESSO -->
+  <div id="accountModal" class="modal-overlay" hidden>
+    <div class="modal-box">
+      <div class="card-header" style="margin-bottom:10px;">
+        <h2>Cadastro de Morador ou Catador (Grajaú - MA)</h2>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeAccountModal()">Fechar</button>
+      </div>
+
+      <div class="tabs-bar">
+        <button type="button" class="tab-btn active" id="tabRegisterBtn" onclick="switchAuthTab('register')">Novo Cadastro</button>
+        <button type="button" class="tab-btn" id="tabLoginBtn" onclick="switchAuthTab('login')">Acessar Conta</button>
+      </div>
+
+      <form id="formRegister" onsubmit="handleRegister(event)">
+        <div class="row-2">
+          <div class="form-group"><label>Nome Completo *</label><input id="regName" required maxlength="90" placeholder="Ex: Regiane Pereira Santos"></div>
+          <div class="form-group"><label>Perfil *</label>
+            <select id="regRole" required>
+              <option value="cidadao">Morador / Doador de Recicláveis</option>
+              <option value="catador">Catador(a) Autônomo ou ASCAMARG</option>
+            </select>
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="form-group"><label>WhatsApp para Contato *</label><input id="regPhone" required maxlength="20" placeholder="(99) 99999-0000"></div>
+          <div class="form-group"><label>Bairro em Grajaú - MA *</label>
+            <select id="regBairro" required></select>
+          </div>
+        </div>
+        <div class="form-group"><label>E-mail *</label><input id="regEmail" type="email" required maxlength="100" placeholder="nome@exemplo.com"></div>
+        <div class="form-group"><label>Senha (mínimo 6 caracteres) *</label><input id="regPassword" type="password" required minlength="6" maxlength="64" placeholder="Crie uma senha segura"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">Concluir Cadastro</button>
+      </form>
+
+      <form id="formLogin" onsubmit="handleLogin(event)" hidden>
+        <div class="form-group"><label>E-mail cadastrado *</label><input id="loginEmail" type="email" required placeholder="nome@exemplo.com"></div>
+        <div class="form-group"><label>Senha *</label><input id="loginPassword" type="password" required placeholder="Sua senha"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">Entrar</button>
+      </form>
+
+      <p id="authFeedback" class="system-note" style="margin-top:12px;">Catadores cadastrados aparecem automaticamente na lista pública de contato direto para os moradores de Grajaú.</p>
+    </div>
+  </div>
+
+  <!-- MODAL DE AUTENTICAÇÃO DA SUBPASTA /ADMIN -->
+  <div id="adminAuthModal" class="modal-overlay" hidden>
+    <div class="modal-box" style="max-width:420px;">
+      <div class="card-header" style="margin-bottom:10px;">
+        <h2>Acesso Restrito • Subpasta /admin</h2>
+        <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('adminAuthModal').hidden=true">Fechar</button>
+      </div>
+      <p class="item-meta" style="margin-bottom:12px;">Área restrita à equipe técnica da Secretaria Municipal de Meio Ambiente e coordenação da ASCAMARG.</p>
+      <form onsubmit="unlockAdminAccess(event)">
+        <div class="form-group">
+          <label>Chave Mestra Administrativa *</label>
+          <input id="adminMasterInput" type="password" required placeholder="Digite a chave administrativa">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:4px;">Abrir Subpasta /admin</button>
+      </form>
+      <p class="system-note" style="margin-top:12px;font-size:0.74rem;">Chave padrão institucional: <strong>admin2026</strong></p>
+    </div>
+  </div>
+
+  <!-- SUBPASTA / DRAWER DE ADMINISTRAÇÃO -->
+  <div id="adminSubfolderBackdrop" class="admin-drawer-backdrop" hidden onclick="if(event.target===this) closeAdminSubfolder()">
+    <aside class="admin-subfolder-drawer" id="adminSubfolderContent"></aside>
+  </div>
+
+  <!-- MODAL DE CONFIRMAÇÃO DE COLETA -->
+  <div id="matchOverlay" class="modal-overlay" hidden>
+    <div class="modal-box">
+      <div class="card-header" style="margin-bottom:10px;">
+        <h2>Coleta Aceita • Destino Ecoponto SEMMA</h2>
+        <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('matchOverlay').hidden=true">Fechar</button>
+      </div>
+      <p style="font-size:0.86rem;color:#334155;margin-bottom:12px;">Trajeto calculado do ponto de doação até o <strong>Ecoponto Principal da Secretaria Municipal de Meio Ambiente (Fazendinha)</strong>:</p>
+      <div id="matchDetails" style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:10px;padding:12px;font-size:0.84rem;margin-bottom:16px;line-height:1.55;"></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="document.getElementById('matchOverlay').hidden=true">Voltar à Lista</button>
+        <button type="button" class="btn btn-primary" onclick="closeMatchAndNavigate()">Traçar Rota no Mapa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CABEÇALHO -->
+  <header>
+    <div class="brand">
+      <div class="brand-logo" title="Grajaú Circular • Economia Circular">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/>
+          <path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"/>
+          <path d="m14 16-3 3 3 3"/>
+          <path d="M8.293 13.596 7.196 9.5 3.1 10.598"/>
+          <path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"/>
+          <path d="m13.378 9.633 4.096 1.098 1.097-4.096"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Grajaú Circular • Rede de Catadores e Coleta Seletiva</h1>
+        <span>Inspirado no Cataki • Apoio à Associação de Catadores de Grajaú (ASCAMARG) & SEMMA</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span id="accountStatus" class="user-pill">Perfil: Visitante</span>
+      <button type="button" class="btn btn-outline btn-sm" style="background:#ffffff;color:#0033cc;" onclick="openAccountModal('register')">Cadastrar / Entrar</button>
+      <button type="button" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.14);color:#ffffff;border-color:rgba(255,255,255,0.45);" onclick="requestAdminSubfolder()">Gestão (/admin)</button>
+    </div>
+  </header>
+
+  <!-- Faixa Operacional GPS em Tempo Real -->
+  <div class="telemetry-bar">
+    <span>Ecoponto Principal: <strong>Secretaria Municipal de Meio Ambiente – Setor Fazendinha, Grajaú - MA</strong></span>
+    <span class="gps-pill-live"><span class="pulse-dot"></span><span id="gpsTelemetryText">GPS em Tempo Real: Conectando satélite...</span></span>
+  </div>
+
+  <!-- HERO BANNER CATAKI GRAJAÚ & ECOPONTO SEMMA -->
+  <section class="hero-section">
+    <div>
+      <div class="hero-tags">
+        <span class="tag-pill">Igual ao Cataki • Feito para Grajaú - MA</span>
+        <span class="tag-pill blue">Associação dos Catadores (ASCAMARG)</span>
+        <span class="tag-pill amber">Ecoponto Oficial na Sec. Meio Ambiente</span>
+      </div>
+      <h2>Doe seus recicláveis direto para os catadores de Grajaú ou entregue no Ecoponto SEMMA</h2>
+      <p>
+        Aqui os moradores e comércios doam materiais recicláveis separados, os catadores de Grajaú recolhem no endereço marcado no GPS e todo o resíduo é destinado corretamente ao <strong>Ecoponto Principal da Secretaria Municipal de Meio Ambiente (Setor Fazendinha)</strong>.
+      </p>
+      <div class="ecoponto-highlight-box">
+        <div class="ecoponto-highlight-title">
+          <span>Ecoponto Principal: Secretaria Municipal de Meio Ambiente (Fazendinha)</span>
+          <button type="button" class="btn btn-green btn-sm" onclick="focusSecMeioAmbiente()">Ver Ecoponto no Mapa</button>
+        </div>
+        <span style="font-size:0.76rem;color:#334155;">Materiais aceitos para coleta e entrega voluntária no Ecoponto SEMMA:</span>
+        <div class="accepted-items-badges">
+          <span class="item-chip">Garrafas PET</span>
+          <span class="item-chip">Óleo / Gordura de Cozinha Usada</span>
+          <span class="item-chip">Lâmpadas Usadas</span>
+          <span class="item-chip">Papel e Papelão</span>
+          <span class="item-chip">Plásticos em Geral</span>
+          <span class="item-chip">Latinhas e Metais</span>
+          <span class="item-chip">Vidros</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:center;align-items:center;">
+      <svg width="310" height="175" viewBox="0 0 310 175" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="4" y="4" width="302" height="167" rx="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+        <circle cx="262" cy="36" r="16" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+        <path d="M10 138 Q 85 120, 160 136 T 300 130 L 300 163 L 10 163 Z" fill="#dbeafe"/>
+        <rect x="205" y="64" width="82" height="66" rx="8" fill="#064e3b"/>
+        <rect x="215" y="74" width="62" height="16" rx="4" fill="#10b981"/>
+        <text x="246" y="85" text-anchor="middle" fill="#ffffff" font-size="7.5" font-weight="800">ECOPONTO SEMMA</text>
+        <rect x="234" y="100" width="24" height="30" rx="3" fill="#ecfdf5"/>
+        <rect x="92" y="96" width="64" height="30" rx="6" fill="#0033cc"/>
+        <text x="124" y="114" text-anchor="middle" fill="#ffffff" font-size="8" font-weight="800">ASCAMARG</text>
+        <circle cx="106" cy="130" r="8" fill="#0f172a"/>
+        <circle cx="142" cy="130" r="8" fill="#0f172a"/>
+        <path d="M22 92 L 46 72 L 70 92 V 130 H 22 Z" fill="#059669"/>
+        <rect x="38" y="106" width="16" height="24" rx="2" fill="#ffffff"/>
+        <path d="M72 86 Q 138 42, 202 82" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="5 5" fill="none"/>
+        <circle cx="138" cy="62" r="11" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <circle cx="138" cy="62" r="4" fill="#2563eb"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- PAINEL PRINCIPAL -->
+  <main id="appMain">
+    <!-- COLUNA ESQUERDA: MAPA INTERATIVO EM TEMPO REAL -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Mapa de Coleta e Ecoponto • Grajaú – MA</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <select id="mapStyleSelector" onchange="changeMapStyle(this.value)" style="padding:6px 10px;font-size:0.78rem;border-color:#059669;color:#064e3b;font-weight:800;width:auto;">
+            <option value="voyager">Mapa Urbano HD</option>
+            <option value="satellite">Satélite Alta Resolução</option>
+            <option value="osm">Mapa Viário Detalhado</option>
+          </select>
+          <button type="button" class="btn btn-blue btn-sm" id="btnLiveGps" onclick="toggleLiveGpsTracking()">GPS Tempo Real: ON</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="runSmartRoute()">Traçar Rota até SEMMA</button>
+        </div>
+      </div>
+
+      <div class="map-wrapper">
+        <div class="map-search-overlay">
+          <div class="search-box">
+            <label for="bairroQuickSearch">Focar Bairro:</label>
+            <select id="bairroQuickSearch" onchange="zoomToBairro(this.value)"></select>
+          </div>
+          <button type="button" class="btn btn-green btn-sm" style="box-shadow:0 4px 12px rgba(0,0,0,0.16);" onclick="focusSecMeioAmbiente()">Ecoponto SEMMA (Fazendinha)</button>
+          <button type="button" class="btn btn-blue btn-sm" style="box-shadow:0 4px 12px rgba(0,0,0,0.16);" onclick="resetCityView()">Ver Toda Grajaú</button>
+        </div>
+
+        <div class="gps-hud-overlay">
+          <div class="gps-hud-header">
+            <span>GPS Satélite em Tempo Real</span>
+            <span id="gpsStatusBadge" style="color:#34d399;">● ATIVO</span>
+          </div>
+          <div class="gps-hud-coords" id="gpsHudCoords">-5.81680, -46.14650</div>
+          <div class="gps-hud-meta" id="gpsHudAccuracy">Sede Ecoponto • Setor Fazendinha</div>
+        </div>
+
+        <div id="map"></div>
+
+        <div class="delivery-tracker-bar">
+          <div class="tracker-info" style="flex:1;">
+            <span class="tracker-title" id="trackerStatusTitle">Ecoponto Principal: Secretaria Municipal de Meio Ambiente (Fazendinha)</span>
+            <span class="tracker-sub" id="trackerStatusSub">Recebe Garrafas PET, Gordura de Cozinha Usada, Lâmpadas e Recicláveis</span>
+          </div>
+          <div class="tracker-eta" id="routeStatsBox">
+            27 Setores Mapeados<br>
+            <span style="font-size:0.72rem;font-weight:600;">Grajaú - MA</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="legend">
+        <span class="legend-item"><span class="dot-legend" style="background:#064e3b;"></span> Ecoponto Sec. Meio Ambiente (Fazendinha)</span>
+        <span class="legend-item"><span class="dot-legend" style="background:#059669;"></span> Doação de Morador (Aguardando)</span>
+        <span class="legend-item"><span class="dot-legend" style="background:#0033cc;"></span> Catador em Coleta</span>
+        <span class="legend-item"><span class="dot-legend" style="background:#0f172a;"></span> Bairro de Grajaú</span>
+        <span class="legend-item"><span class="dot-legend" style="background:#2563eb;"></span> Sua Localização GPS</span>
+      </div>
+    </section>
+
+    <!-- COLUNA DIREITA: PAINEL CATAKI GRAJAÚ -->
+    <section class="card">
+      <div class="mode-switcher-bar">
+        <button type="button" class="mode-tab active" id="tabModeDoar" onclick="switchPublicTab('doar')">1. Doar Recicláveis</button>
+        <button type="button" class="mode-tab" id="tabModeCatadores" onclick="switchPublicTab('catadores')">2. Chamar Catador</button>
+        <button type="button" class="mode-tab" id="tabModeColetar" onclick="switchPublicTab('coletar')">3. Sou Catador</button>
+      </div>
+      <div id="dynamicPanel"></div>
+    </section>
+  </main>
+
+  <footer>Grajaú Circular • Plataforma de Coleta Seletiva • Associação de Catadores de Grajaú (ASCAMARG) & Secretaria Municipal de Meio Ambiente – Setor Fazendinha, Grajaú - MA, 2026</footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    // ================= 1) SEGURANÇA E SUBPASTA ADMINISTRATIVA /ADMIN =================
+    const DEFAULT_ADMIN_PIN = 'admin2026';
+    let adminMasterPin = localStorage.getItem('gc_admin_pin_v7') || DEFAULT_ADMIN_PIN;
+    let isAdminUnlocked = sessionStorage.getItem('gc_admin_unlocked') === 'true';
+    let securityLogs = JSON.parse(localStorage.getItem('gc_sec_logs_v7') || '[]');
+
+    async function sha256Hex(message) {
+      if (window.crypto && window.crypto.subtle) {
+        const msgBuffer = new TextEncoder().encode(message);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      return btoa(unescape(encodeURIComponent(message)));
+    }
+
+    function logSecurityEvent(action, detail) {
+      const entry = {
+        id: 'LOG-' + Date.now().toString().slice(-6),
+        timestamp: new Date().toLocaleString('pt-BR'),
+        actor: currentProfile ? currentProfile.full_name : 'Visitante',
+        action,
+        detail
+      };
+      securityLogs.unshift(entry);
+      if (securityLogs.length > 80) securityLogs.pop();
+      localStorage.setItem('gc_sec_logs_v7', JSON.stringify(securityLogs));
+    }
+
+    function sanitizeInput(str, maxLen = 140) {
+      return String(str ?? '').replace(/[<>]/g, '').trim().slice(0, maxLen);
+    }
+
+    function escapeHTML(v) {
+      return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    // ================= 2) ECOPONTO PRINCIPAL E BAIRROS DE GRAJAÚ - MA =================
+    const SEC_MEIO_AMBIENTE = {
+      id: 'ECOPONTO-SEMMA',
+      nome: 'Ecoponto Principal • Secretaria Municipal de Meio Ambiente',
+      endereco: 'Setor Fazendinha – Grajaú, MA',
+      contato: '(99) 99104-1601 • ambiente@grajau.ma.gov.br',
+      horario: 'Segunda a Sexta, das 08h às 14h',
+      materiaisAceitos: 'Garrafas PET, Gordura/Óleo de Cozinha Usado, Lâmpadas Usadas, Papel/Papelão, Plásticos, Metais e Vidros',
+      lat: -5.8168,
+      lng: -46.1465
+    };
+
+    const defaultBairros = [
+      { nome: 'Fazendinha (Ecoponto Sec. Meio Ambiente)', ref: 'Ecoponto Oficial SEMMA • Recebe PET, Óleo Usado, Lâmpadas e Recicláveis', lat: -5.8168, lng: -46.1465, zoom: 16 },
+      { nome: 'Centro', ref: 'Praça Raimundo Simas / Comércio Central', lat: -5.8211, lng: -46.1536, zoom: 16 },
+      { nome: 'Cidade Alta', ref: 'Entorno Praça Frei Alberto Beretta', lat: -5.8185, lng: -46.1565, zoom: 16 },
+      { nome: 'Trizidela', ref: 'Margem Direita do Rio Grajaú / Ponte', lat: -5.8255, lng: -46.1482, zoom: 16 },
+      { nome: 'Bairro Rodoviária', ref: 'Terminal Rodoviário / Av. Principal', lat: -5.8194, lng: -46.1421, zoom: 16 },
+      { nome: 'Ponte de Cimento', ref: 'Acesso Sul / Ponte sobre o Rio Grajaú', lat: -5.8272, lng: -46.1548, zoom: 16 },
+      { nome: 'Matadouro', ref: 'Setor Norte / Estrada Vicinal', lat: -5.8112, lng: -46.1520, zoom: 16 },
+      { nome: 'Santos Dumont (Sede ASCAMARG)', ref: 'Associação dos Catadores de Grajaú', lat: -5.8085, lng: -46.1410, zoom: 16 },
+      { nome: 'Expoagra', ref: 'Parque de Exposições / BR-226', lat: -5.8140, lng: -46.1355, zoom: 16 },
+      { nome: 'Canoas', ref: 'Setor Ribeirinho / Balneário Canoas', lat: -5.8295, lng: -46.1610, zoom: 16 },
+      { nome: 'Vila São Pedro', ref: 'Comunidade São Pedro / Eixo Leste', lat: -5.8228, lng: -46.1380, zoom: 16 },
+      { nome: 'Vila Nova', ref: 'Setor Residencial Vila Nova', lat: -5.8152, lng: -46.1625, zoom: 16 },
+      { nome: 'Bairro Frei Alberto Beretta', ref: 'Conjunto Habitacional / Escola Municipal', lat: -5.8170, lng: -46.1650, zoom: 16 },
+      { nome: 'Bairro do Sol', ref: 'Setor Oeste / Residencial', lat: -5.8235, lng: -46.1645, zoom: 16 },
+      { nome: 'Extrema', ref: 'Saída Oeste / Acesso BR-226', lat: -5.8260, lng: -46.1695, zoom: 16 },
+      { nome: 'Bairro Industrial', ref: 'Distrito Produtivo / Serrarias', lat: -5.8125, lng: -46.1310, zoom: 16 },
+      { nome: 'Vila Tucum', ref: 'Setor Residencial Tucum', lat: -5.8098, lng: -46.1468, zoom: 16 },
+      { nome: 'Bairro Santa Cruz', ref: 'Capela Santa Cruz / Rua Principal', lat: -5.8202, lng: -46.1592, zoom: 16 },
+      { nome: 'Bairro São José', ref: 'Setor Central-Norte', lat: -5.8158, lng: -46.1512, zoom: 16 },
+      { nome: 'Bairro Bela Vista', ref: 'Mirante / Parte Alta', lat: -5.8135, lng: -46.1588, zoom: 16 },
+      { nome: 'Parque das Flores', ref: 'Loteamento Residencial', lat: -5.8105, lng: -46.1615, zoom: 16 },
+      { nome: 'Vila Maria', ref: 'Setor Leste / Comércio Local', lat: -5.8242, lng: -46.1430, zoom: 16 },
+      { nome: 'Bairro Aeroporto', ref: 'Entorno Pista de Pouso', lat: -5.8065, lng: -46.1550, zoom: 16 },
+      { nome: 'Coheb', ref: 'Conjunto Habitacional Coheb', lat: -5.8180, lng: -46.1490, zoom: 16 },
+      { nome: 'Bairro Planalto', ref: 'Setor Nordeste', lat: -5.8118, lng: -46.1395, zoom: 16 },
+      { nome: 'Vila Esperanza', ref: 'Comunidade Sul', lat: -5.8305, lng: -46.1515, zoom: 16 },
+      { nome: 'Bairro Novo Horizonte', ref: 'Expansão Urbana Oeste', lat: -5.8215, lng: -46.1680, zoom: 16 }
+    ];
+
+    const defaultCatadores = [
+      {
+        id: 'CAT-01',
+        nome: 'Luís Claro (ASCAMARG)',
+        telefone: '5599991234567',
+        telefoneFormatado: '(99) 99123-4567',
+        regiao: 'Centro, Cidade Alta e Fazendinha',
+        materiais: ['Garrafas PET', 'Papelão', 'Alumínio', 'Óleo de Cozinha Usado'],
+        bio: 'Catador associado da ASCAMARG. Recolhe doações residenciais e comerciais e entrega no Ecoponto SEMMA.'
+      },
+      {
+        id: 'CAT-02',
+        nome: 'Franciele Nascimento (ASCAMARG)',
+        telefone: '5599988442211',
+        telefoneFormatado: '(99) 98844-2211',
+        regiao: 'Trizidela, Ponte de Cimento e Bairro Rodoviária',
+        materiais: ['Garrafas PET', 'Plástico Duro', 'Papelão', 'Vidro'],
+        bio: 'Atende moradores e comércios na margem do Rio Grajaú e Rodoviária com agendamento rápido.'
+      },
+      {
+        id: 'CAT-03',
+        nome: 'Equipe Ecoponto SEMMA & ASCAMARG',
+        telefone: '5599991041601',
+        telefoneFormatado: '(99) 99104-1601',
+        regiao: 'Todos os Bairros de Grajaú (Ponto Fixo na Fazendinha)',
+        materiais: ['Lâmpadas Usadas', 'Gordura de Cozinha Usada', 'Garrafas PET', 'Eletrônicos'],
+        bio: 'Recebimento direto na Secretaria Municipal de Meio Ambiente (Fazendinha) de segunda a sexta, 08h às 14h.'
+      }
+    ];
+
+    // ================= 3) ESTADO GLOBAL =================
+    let bairrosList = JSON.parse(localStorage.getItem('gc_bairros_v7') || 'null') || defaultBairros;
+    let usersList = JSON.parse(localStorage.getItem('gc_users_v7') || '[]');
+    let currentProfile = JSON.parse(sessionStorage.getItem('gc_current_user') || 'null');
+    let publicTab = 'doar';
+    let currentAdminTab = 'kpis';
+    let activeSwipeIndex = 0;
+    let lastMatchedRequest = null;
+    let selectedMaterialChip = 'Garrafas PET';
+
+    const defaultRequests = [
+      {
+        id: 'DOA-1001',
+        solicitante: 'Escola Municipal Frei Alberto',
+        telefone: '(99) 99122-3344',
+        bairro: 'Cidade Alta',
+        referencia: 'Portão lateral da quadra, próximo à Praça',
+        material: 'Garrafas PET',
+        quantidade: '4 sacos grandes de garrafas PET prensadas',
+        status: 'aguardando',
+        lat: -5.8185,
+        lng: -46.1565,
+        catador: null,
+        criadoEm: '10/12/2026 08:40'
+      },
+      {
+        id: 'DOA-1002',
+        solicitante: 'Lanchonete & Pastelaria Central',
+        telefone: '(99) 98841-1020',
+        bairro: 'Centro',
+        referencia: 'Rua Principal, próximo à Praça Raimundo Simas',
+        material: 'Gordura / Óleo de Cozinha Usado',
+        quantidade: '2 bombonas de 20 litros bem fechadas',
+        status: 'aguardando',
+        lat: -5.8211,
+        lng: -46.1536,
+        catador: null,
+        criadoEm: '10/12/2026 09:15'
+      },
+      {
+        id: 'DOA-1003',
+        solicitante: 'Condomínio Residencial Trizidela',
+        telefone: '(99) 99155-7788',
+        bairro: 'Trizidela',
+        referencia: 'Portaria principal, 100m após a ponte',
+        material: 'Lâmpadas Usadas',
+        quantidade: '1 caixa com 18 lâmpadas fluorescentes/LED embaladas',
+        status: 'em_atendimento',
+        lat: -5.8255,
+        lng: -46.1482,
+        catador: 'Luís Claro (ASCAMARG)',
+        criadoEm: '10/12/2026 09:50'
+      },
+      {
+        id: 'DOA-1004',
+        solicitante: 'Supermercado Bairro Rodoviária',
+        telefone: '(99) 98412-9090',
+        bairro: 'Bairro Rodoviária',
+        referencia: 'Em frente ao terminal rodoviário',
+        material: 'Papel / Papelão',
+        quantidade: '6 fardos de papelão limpo',
+        status: 'concluida',
+        lat: -5.8194,
+        lng: -46.1421,
+        catador: 'Franciele Nascimento (ASCAMARG)',
+        criadoEm: '09/12/2026 16:20'
+      }
+    ];
+
+    let requestsList = JSON.parse(localStorage.getItem('gc_requests_v7') || 'null') || defaultRequests;
+
+    function saveAllState() {
+      localStorage.setItem('gc_requests_v7', JSON.stringify(requestsList));
+      localStorage.setItem('gc_users_v7', JSON.stringify(usersList));
+      localStorage.setItem('gc_bairros_v7', JSON.stringify(bairrosList));
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.remove(); }, 3600);
+    }
+
+    // ================= 4) MAPA LEAFLET + GPS EM TEMPO REAL =================
+    let map = null;
+    let markersLayer = null;
+    let focusHaloLayer = null;
+    let routeLayer = null;
+    let tileLayers = {};
+    let currentTileLayer = null;
+
+    let userGpsMarker = null;
+    let userAccuracyCircle = null;
+    let userCoords = null;
+    let gpsWatchId = null;
+    let isLiveGpsActive = true;
+    let firstGpsFixDone = false;
+
+    let draftCoords = { lat: -5.8211, lng: -46.1536 };
+    let draftMarker = null;
+
+    function initMap() {
+      if (typeof L === 'undefined') {
+        document.getElementById('map').innerHTML = '<div style="padding:24px;text-align:center;color:#0f172a;font-weight:700;">Conecte-se à internet para carregar o mapa interativo de Grajaú - MA.</div>';
+        return;
+      }
+
+      map = L.map('map').setView([SEC_MEIO_AMBIENTE.lat, SEC_MEIO_AMBIENTE.lng], 14);
+
+      tileLayers = {
+        voyager: L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+          attribution: '&copy; OpenStreetMap &copy; CARTO',
+          maxZoom: 19
+        }),
+        satellite: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+          attribution: '&copy; Esri World Imagery',
+          maxZoom: 18
+        }),
+        osm: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap contributors',
+          maxZoom: 19
+        })
+      };
+
+      currentTileLayer = tileLayers.voyager.addTo(map);
+      markersLayer = L.layerGroup().addTo(map);
+      focusHaloLayer = L.layerGroup().addTo(map);
+      routeLayer = L.layerGroup().addTo(map);
+
+      map.on('click', function (e) {
+        if (publicTab === 'doar') {
+          draftCoords = { lat: Number(e.latlng.lat.toFixed(5)), lng: Number(e.latlng.lng.toFixed(5)) };
+          renderMapMarkers();
+          const coordDisplay = document.getElementById('cidCoordsDisplay');
+          if (coordDisplay) coordDisplay.textContent = `${draftCoords.lat}, ${draftCoords.lng}`;
+          showToast('Ponto de doação marcado no mapa.');
+        }
+      });
+    }
+
+    function changeMapStyle(styleKey) {
+      if (map && tileLayers[styleKey]) {
+        map.removeLayer(currentTileLayer);
+        currentTileLayer = tileLayers[styleKey].addTo(map);
+        showToast('Camada do mapa atualizada.');
+      }
+    }
+
+    function createCustomPin(color, labelText, isRadar = false) {
+      const radarHtml = isRadar ? '<div class="gps-pulse-ring"></div>' : '';
+      return L.divIcon({
+        className: 'custom-svg-pin',
+        html: `
+          <div class="pin-container">
+            ${radarHtml}
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="${color}" stroke="#ffffff" stroke-width="2">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+            </svg>
+            <span class="pin-label-float">${escapeHTML(labelText)}</span>
+          </div>
+        `,
+        iconSize: [52, 52],
+        iconAnchor: [26, 36]
+      });
+    }
+
+    function startLiveGpsTracking() {
+      const telemetryText = document.getElementById('gpsTelemetryText');
+      const hudCoords = document.getElementById('gpsHudCoords');
+      const hudAcc = document.getElementById('gpsHudAccuracy');
+      const hudBadge = document.getElementById('gpsStatusBadge');
+      const btn = document.getElementById('btnLiveGps');
+
+      if (!navigator.geolocation) {
+        telemetryText.textContent = 'GPS Indisponível • Base cartográfica de Grajaú ativa';
+        return;
+      }
+
+      if (gpsWatchId !== null) navigator.geolocation.clearWatch(gpsWatchId);
+      isLiveGpsActive = true;
+      btn.textContent = 'GPS Tempo Real: ON';
+      hudBadge.textContent = '● RASTREANDO';
+      hudBadge.style.color = '#34d399';
+
+      gpsWatchId = navigator.geolocation.watchPosition(
+        pos => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const acc = Math.round(pos.coords.accuracy || 15);
+          const nowStr = new Date().toLocaleTimeString('pt-BR');
+
+          userCoords = { lat, lng, acc };
+          hudCoords.textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+          hudAcc.textContent = `Precisão: ±${acc}m • ${nowStr}`;
+          telemetryText.textContent = `GPS Tempo Real Ativo (${lat.toFixed(4)}, ${lng.toFixed(4)}) • Precisão ±${acc}m`;
+
+          if (map && typeof L !== 'undefined') {
+            if (userGpsMarker) map.removeLayer(userGpsMarker);
+            if (userAccuracyCircle) map.removeLayer(userAccuracyCircle);
+
+            userAccuracyCircle = L.circle([lat, lng], {
+              radius: Math.min(acc, 120),
+              color: '#2563eb',
+              fillColor: '#3b82f6',
+              fillOpacity: 0.14,
+              weight: 1.5
+            }).addTo(map);
+
+            userGpsMarker = L.marker([lat, lng], {
+              icon: createCustomPin('#2563eb', 'Você (GPS Vivo)', true)
+            }).addTo(map).bindPopup(`<strong>Sua Localização em Tempo Real</strong><br>Lat: ${lat.toFixed(5)} | Lng: ${lng.toFixed(5)}`);
+
+            if (!firstGpsFixDone) {
+              firstGpsFixDone = true;
+              if (lat > -5.92 && lat < -5.72 && lng > -46.25 && lng < -46.05) {
+                map.flyTo([lat, lng], 16);
+                draftCoords = { lat: Number(lat.toFixed(5)), lng: Number(lng.toFixed(5)) };
+                renderMapMarkers();
+              }
+            }
+          }
+        },
+        () => {
+          hudBadge.textContent = '● AGUARDANDO GPS';
+          hudBadge.style.color = '#fbbf24';
+          telemetryText.textContent = 'Ative a permissão de localização no navegador para GPS ao vivo';
+        },
+        { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
+      );
+    }
+
+    function toggleLiveGpsTracking() {
+      const btn = document.getElementById('btnLiveGps');
+      const hudBadge = document.getElementById('gpsStatusBadge');
+      if (isLiveGpsActive) {
+        if (gpsWatchId !== null) navigator.geolocation.clearWatch(gpsWatchId);
+        gpsWatchId = null;
+        isLiveGpsActive = false;
+        btn.textContent = 'GPS Tempo Real: OFF';
+        hudBadge.textContent = '● PAUSADO';
+        hudBadge.style.color = '#f87171';
+        showToast('GPS contínuo pausado.');
+      } else {
+        firstGpsFixDone = false;
+        startLiveGpsTracking();
+        showToast('GPS em tempo real ativado.');
+      }
+    }
+
+    function renderMapMarkers() {
+      if (!map || !markersLayer) return;
+      markersLayer.clearLayers();
+
+      L.marker([SEC_MEIO_AMBIENTE.lat, SEC_MEIO_AMBIENTE.lng], {
+        icon: createCustomPin('#064e3b', 'Ecoponto SEMMA')
+      }).addTo(markersLayer).bindPopup(`
+        <div style="font-size:0.82rem;line-height:1.45;">
+          <strong style="color:#064e3b;">${escapeHTML(SEC_MEIO_AMBIENTE.nome)}</strong><br>
+          <strong>Endereço:</strong> ${escapeHTML(SEC_MEIO_AMBIENTE.endereco)}<br>
+          <strong>Aceita:</strong> ${escapeHTML(SEC_MEIO_AMBIENTE.materiaisAceitos)}<br>
+          <strong>Horário:</strong> ${escapeHTML(SEC_MEIO_AMBIENTE.horario)}
+        </div>
+      `);
+
+      bairrosList.forEach((b, idx) => {
+        if (b.nome.includes('Fazendinha')) return;
+        const m = L.circleMarker([b.lat, b.lng], {
+          radius: 6,
+          fillColor: '#0f172a',
+          color: '#ffffff',
+          weight: 2,
+          fillOpacity: 0.85
+        }).addTo(markersLayer);
+        m.bindPopup(`
+          <strong>Bairro: ${escapeHTML(b.nome)}</strong><br>
+          <small>${escapeHTML(b.ref)}</small><br>
+          <button type="button" class="btn btn-blue btn-sm" style="margin-top:6px;width:100%;" onclick="zoomToBairro(${idx})">Focar neste Bairro</button>
+        `);
+      });
+
+      requestsList.forEach(req => {
+        if (req.status === 'concluida') return;
+        const isEnRoute = req.status === 'em_atendimento';
+        const pinColor = isEnRoute ? '#0033cc' : '#059669';
+        const pinLabel = isEnRoute ? `Catador em Rota • ${req.bairro}` : `${req.material.split(' ')[0]} • ${req.bairro}`;
+
+        const canSeePrivate = publicTab === 'coletar' || isAdminUnlocked;
+        const contactHtml = canSeePrivate
+          ? `<strong>Doador:</strong> ${escapeHTML(req.solicitante)}<br><strong>Contato:</strong> ${escapeHTML(req.telefone)}<br>`
+          : `<em>Contato liberado ao catador no aceite da coleta.</em><br>`;
+
+        L.marker([req.lat, req.lng], {
+          icon: createCustomPin(pinColor, pinLabel)
+        }).addTo(markersLayer).bindPopup(`
+          <div style="font-size:0.82rem;line-height:1.45;">
+            <strong style="color:#0033cc;">#${escapeHTML(req.id)} • ${escapeHTML(req.material)}</strong><br>
+            <strong>Bairro:</strong> ${escapeHTML(req.bairro)}<br>
+            <strong>Quantidade:</strong> ${escapeHTML(req.quantidade)}<br>
+            ${contactHtml}
+            <strong>Destino Final:</strong> Ecoponto Sec. Meio Ambiente (Fazendinha)
+          </div>
+        `);
+      });
+
+      if (publicTab === 'doar') {
+        draftMarker = L.marker([draftCoords.lat, draftCoords.lng], {
+          draggable: true,
+          icon: createCustomPin('#d97706', 'Arraste o Pino')
+        }).addTo(markersLayer);
+
+        draftMarker.on('dragend', function (e) {
+          const pos = e.target.getLatLng();
+          draftCoords = { lat: Number(pos.lat.toFixed(5)), lng: Number(pos.lng.toFixed(5)) };
+          const coordDisplay = document.getElementById('cidCoordsDisplay');
+          if (coordDisplay) coordDisplay.textContent = `${draftCoords.lat}, ${draftCoords.lng}`;
+          showToast('Local da doação ajustado no mapa.');
+        });
+      }
+    }
+
+    function populateBairroSelects() {
+      const optionsHtml = bairrosList.map((b, idx) => `<option value="${idx}">${escapeHTML(b.nome)}</option>`).join('');
+      const quickSearch = document.getElementById('bairroQuickSearch');
+      const regBairro = document.getElementById('regBairro');
+      if (quickSearch) quickSearch.innerHTML = optionsHtml;
+      if (regBairro) regBairro.innerHTML = bairrosList.map(b => `<option value="${escapeHTML(b.nome)}">${escapeHTML(b.nome)}</option>`).join('');
+    }
+
+    function zoomToBairro(idx) {
+      const b = bairrosList[Number(idx)];
+      if (!b) return;
+      if (map && focusHaloLayer) {
+        focusHaloLayer.clearLayers();
+        L.circle([b.lat, b.lng], {
+          radius: 320,
+          color: '#0033cc',
+          weight: 2.5,
+          dashArray: '6, 6',
+          fillColor: '#10b981',
+          fillOpacity: 0.14
+        }).addTo(focusHaloLayer);
+        map.flyTo([b.lat, b.lng], b.zoom || 16, { duration: 1.1 });
+      }
+      document.getElementById('trackerStatusTitle').textContent = `Bairro em Foco: ${b.nome}`;
+      document.getElementById('trackerStatusSub').textContent = b.ref;
+
+      if (publicTab === 'doar') {
+        draftCoords = { lat: b.lat, lng: b.lng };
+        renderMapMarkers();
+        const cidBairroSel = document.getElementById('cidBairro');
+        if (cidBairroSel) cidBairroSel.value = b.nome;
+      }
+    }
+
+    function focusSecMeioAmbiente() { zoomToBairro(0); }
+
+    function resetCityView() {
+      if (map && focusHaloLayer) {
+        focusHaloLayer.clearLayers();
+        map.flyTo([-5.8195, -46.1510], 14, { duration: 1.0 });
+      }
+      document.getElementById('trackerStatusTitle').textContent = 'Visão Geral • Grajaú - MA';
+      document.getElementById('trackerStatusSub').textContent = 'Ecoponto Principal na Secretaria Municipal de Meio Ambiente (Fazendinha)';
+    }
+
+    function calcDistanceKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function runSmartRoute() {
+      const openPoints = requestsList.filter(r => r.status !== 'concluida');
+      if (openPoints.length === 0) {
+        showToast('Nenhuma coleta pendente para traçar rota.');
+        return;
+      }
+
+      const startPoint = userCoords ? [userCoords.lat, userCoords.lng] : [SEC_MEIO_AMBIENTE.lat, SEC_MEIO_AMBIENTE.lng];
+      const waypoints = [startPoint];
+      let totalKm = 0;
+
+      openPoints.forEach(pt => {
+        const prev = waypoints[waypoints.length - 1];
+        totalKm += calcDistanceKm(prev[0], prev[1], pt.lat, pt.lng);
+        waypoints.push([pt.lat, pt.lng]);
+      });
+
+      const lastPt = waypoints[waypoints.length - 1];
+      totalKm += calcDistanceKm(lastPt[0], lastPt[1], SEC_MEIO_AMBIENTE.lat, SEC_MEIO_AMBIENTE.lng);
+      waypoints.push([SEC_MEIO_AMBIENTE.lat, SEC_MEIO_AMBIENTE.lng]);
+
+      if (map && routeLayer) {
+        routeLayer.clearLayers();
+        const poly = L.polyline(waypoints, {
+          color: '#0033cc',
+          weight: 4.5,
+          opacity: 0.9,
+          className: 'route-line-animated'
+        }).addTo(routeLayer);
+        map.fitBounds(poly.getBounds(), { padding: [48, 48] });
+      }
+
+      const estMinutes = Math.max(6, Math.round((totalKm / 18) * 60));
+      document.getElementById('trackerStatusTitle').textContent = `Rota dos Catadores • ${openPoints.length} coleta(s) até o Ecoponto SEMMA`;
+      document.getElementById('trackerStatusSub').textContent = 'Destino final: Secretaria Municipal de Meio Ambiente (Fazendinha)';
+      document.getElementById('routeStatsBox').innerHTML = `
+        Tempo estimado: ${estMinutes} min<br>
+        <span style="font-size:0.72rem;font-weight:600;">Percurso: ${totalKm.toFixed(2).replace('.', ',')} km</span>
+      `;
+      showToast('Rota traçada até o Ecoponto da Secretaria de Meio Ambiente!');
+    }
+
+    // ================= 5) AUTENTICAÇÃO E SUBPASTA /ADMIN =================
+    function openAccountModal(tab = 'register') {
+      document.getElementById('accountModal').hidden = false;
+      switchAuthTab(tab);
+    }
+    function closeAccountModal() { document.getElementById('accountModal').hidden = true; }
+
+    function switchAuthTab(tab) {
+      const isReg = tab === 'register';
+      document.getElementById('formRegister').hidden = !isReg;
+      document.getElementById('formLogin').hidden = isReg;
+      document.getElementById('tabRegisterBtn').classList.toggle('active', isReg);
+      document.getElementById('tabLoginBtn').classList.toggle('active', !isReg);
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const full_name = sanitizeInput(document.getElementById('regName').value, 90);
+      const role = document.getElementById('regRole').value;
+      const phone = sanitizeInput(document.getElementById('regPhone').value, 20);
+      const bairro = sanitizeInput(document.getElementById('regBairro').value, 60);
+      const email = sanitizeInput(document.getElementById('regEmail').value.toLowerCase(), 100);
+      const rawPass = document.getElementById('regPassword').value;
+
+      if (usersList.some(u => u.email === email)) {
+        document.getElementById('authFeedback').textContent = 'E-mail já cadastrado. Clique em "Acessar Conta".';
+        return;
+      }
+
+      const passHash = await sha256Hex(rawPass);
+      const newUser = {
+        id: 'USR-' + Date.now().toString().slice(-5),
+        full_name,
+        role,
+        phone,
+        bairro,
+        email,
+        passHash,
+        createdAt: new Date().toLocaleDateString('pt-BR')
+      };
+
+      usersList.push(newUser);
+      currentProfile = newUser;
+      sessionStorage.setItem('gc_current_user', JSON.stringify(newUser));
+      saveAllState();
+      logSecurityEvent('CADASTRO_USUARIO', `Novo perfil (${role}): ${full_name}`);
+      updateSessionUI();
+      closeAccountModal();
+      switchPublicTab(role === 'catador' ? 'coletar' : 'doar');
+      showToast(`Bem-vindo(a), ${full_name}!`);
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = sanitizeInput(document.getElementById('loginEmail').value.toLowerCase(), 100);
+      const rawPass = document.getElementById('loginPassword').value;
+      const passHash = await sha256Hex(rawPass);
+
+      const found = usersList.find(u => u.email === email && u.passHash === passHash);
+      if (!found) {
+        document.getElementById('authFeedback').textContent = 'E-mail ou senha inválidos.';
+        return;
+      }
+
+      currentProfile = found;
+      sessionStorage.setItem('gc_current_user', JSON.stringify(found));
+      updateSessionUI();
+      closeAccountModal();
+      switchPublicTab(found.role === 'catador' ? 'coletar' : 'doar');
+      showToast(`Sessão iniciada como ${found.full_name}.`);
+    }
+
+    function updateSessionUI() {
+      const pill = document.getElementById('accountStatus');
+      if (currentProfile) {
+        const label = currentProfile.role === 'catador' ? 'Catador(a)' : 'Morador';
+        pill.textContent = `${currentProfile.full_name.split(' ')[0]} (${label})`;
+      } else {
+        pill.textContent = 'Perfil: Visitante';
+      }
+    }
+
+    function requestAdminSubfolder() {
+      if (isAdminUnlocked) openAdminSubfolder();
+      else {
+        document.getElementById('adminAuthModal').hidden = false;
+        document.getElementById('adminMasterInput').value = '';
+        document.getElementById('adminMasterInput').focus();
+      }
+    }
+
+    function unlockAdminAccess(e) {
+      e.preventDefault();
+      if (document.getElementById('adminMasterInput').value === adminMasterPin) {
+        isAdminUnlocked = true;
+        sessionStorage.setItem('gc_admin_unlocked', 'true');
+        document.getElementById('adminAuthModal').hidden = true;
+        openAdminSubfolder();
+        showToast('Subpasta /admin aberta.');
+      } else {
+        showToast('Chave administrativa incorreta.');
+      }
+    }
+
+    function openAdminSubfolder() {
+      try { history.replaceState(null, '', '#admin'); } catch (e) {}
+      document.getElementById('adminSubfolderBackdrop').hidden = false;
+      renderAdminSubfolder();
+      renderMapMarkers();
+    }
+
+    function closeAdminSubfolder() {
+      try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
+      document.getElementById('adminSubfolderBackdrop').hidden = true;
+      renderMapMarkers();
+    }
+
+    function lockAdminSession() {
+      isAdminUnlocked = false;
+      sessionStorage.removeItem('gc_admin_unlocked');
+      closeAdminSubfolder();
+      showToast('Subpasta /admin bloqueada.');
+    }
+
+    // ================= 6) ABAS PÚBLICAS ESTILO CATAKI =================
+    function switchPublicTab(tabName) {
+      publicTab = tabName;
+      document.getElementById('tabModeDoar').classList.toggle('active', tabName === 'doar');
+      document.getElementById('tabModeCatadores').classList.toggle('active', tabName === 'catadores');
+      document.getElementById('tabModeColetar').classList.toggle('active', tabName === 'coletar');
+      renderDynamicPanel();
+      renderMapMarkers();
+    }
+
+    function renderDynamicPanel() {
+      const panel = document.getElementById('dynamicPanel');
+      if (!panel) return;
+      if (publicTab === 'doar') renderDoarPanel(panel);
+      else if (publicTab === 'catadores') renderCatadoresDirectory(panel);
+      else renderCatadorDespachoPanel(panel);
+    }
+
+    function selectMaterialChip(matName) {
+      selectedMaterialChip = matName;
+      const sel = document.getElementById('cidMaterial');
+      if (sel) sel.value = matName;
+      document.querySelectorAll('.mat-chip').forEach(el => {
+        el.classList.toggle('selected', el.dataset.mat === matName);
+      });
+    }
+
+    function renderDoarPanel(panel) {
+      const bairroOpts = bairrosList.map(b => `<option value="${escapeHTML(b.nome)}">${escapeHTML(b.nome)}</option>`).join('');
+      const recentList = requestsList.slice().reverse().map(r => {
+        const badgeCls = r.status === 'aguardando' ? 'st-aguardando' : (r.status === 'em_atendimento' ? 'st-atendimento' : 'st-concluida');
+        const statusTxt = r.status === 'aguardando' ? 'Aguardando Catador' : (r.status === 'em_atendimento' ? `Catador a Caminho (${escapeHTML(r.catador || 'ASCAMARG')})` : 'Entregue no Ecoponto SEMMA');
+        return `
+          <div class="item-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:0.86rem;color:#0f172a;">#${escapeHTML(r.id)} • ${escapeHTML(r.material)}</strong>
+              <span class="badge ${badgeCls}">${statusTxt}</span>
+            </div>
+            <div class="item-meta">
+              <strong>Bairro:</strong> ${escapeHTML(r.bairro)} • <strong>Volume:</strong> ${escapeHTML(r.quantidade)}<br>
+              <strong>Referência:</strong> ${escapeHTML(r.referencia)}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const matOptions = [
+        { name: 'Garrafas PET', label: 'Garrafas PET', color: '#2563eb' },
+        { name: 'Gordura / Óleo de Cozinha Usado', label: 'Gordura / Óleo', color: '#d97706' },
+        { name: 'Lâmpadas Usadas', label: 'Lâmpadas', color: '#eab308' },
+        { name: 'Papel / Papelão', label: 'Papelão', color: '#0284c7' },
+        { name: 'Metal / Alumínio', label: 'Metal / Latas', color: '#475569' },
+        { name: 'Misto (Vários Materiais)', label: 'Misto Geral', color: '#059669' }
+      ];
+
+      const matCardsHtml = matOptions.map(m => `
+        <div class="mat-chip ${selectedMaterialChip === m.name ? 'selected' : ''}" data-mat="${m.name}" onclick="selectMaterialChip('${m.name}')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${m.color}" stroke-width="2.2">
+            <path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/>
+            <path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"/>
+            <path d="m14 16-3 3 3 3"/>
+            <path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"/>
+          </svg>
+          <span>${m.label}</span>
+        </div>
+      `).join('');
+
+      const userNameVal = currentProfile ? currentProfile.full_name : '';
+      const userPhoneVal = currentProfile ? currentProfile.phone : '';
+
+      panel.innerHTML = `
+        <div class="card-header">
+          <h2>Doar Material para Catadores de Grajaú</h2>
+          <span class="badge st-concluida">Destino: SEMMA</span>
+        </div>
+        <p class="system-note">Escolha o material (incluindo Garrafas PET, Gordura de Cozinha Usada e Lâmpadas) e ajuste o pino laranja no mapa para o catador recolher.</p>
+        <div class="material-visual-grid">${matCardsHtml}</div>
+        <form onsubmit="submitCollectionRequest(event)">
+          <div class="row-2">
+            <div class="form-group">
+              <label>Seu Nome ou Comércio *</label>
+              <input id="cidName" required maxlength="80" value="${escapeHTML(userNameVal)}" placeholder="Ex: Maria Silva / Padaria Central">
+            </div>
+            <div class="form-group">
+              <label>WhatsApp para Contato *</label>
+              <input id="cidPhone" required maxlength="20" value="${escapeHTML(userPhoneVal)}" placeholder="(99) 99999-0000">
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="form-group">
+              <label>Bairro em Grajaú - MA *</label>
+              <select id="cidBairro" required onchange="syncDraftWithBairro(this.value)">${bairroOpts}</select>
+            </div>
+            <div class="form-group">
+              <label>Material Separado *</label>
+              <select id="cidMaterial" required onchange="selectMaterialChip(this.value)">
+                <option value="Garrafas PET">Garrafas PET</option>
+                <option value="Gordura / Óleo de Cozinha Usado">Gordura / Óleo de Cozinha Usado</option>
+                <option value="Lâmpadas Usadas">Lâmpadas Usadas</option>
+                <option value="Papel / Papelão">Papel / Papelão</option>
+                <option value="Metal / Alumínio">Metal / Alumínio</option>
+                <option value="Misto (Vários Materiais)">Misto (Vários Materiais)</option>
+              </select>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="form-group">
+              <label>Quantidade / Acondicionamento *</label>
+              <input id="cidQty" required maxlength="60" placeholder="Ex: 2 garrafas PET de óleo / 3 sacos">
+            </div>
+            <div class="form-group">
+              <label>Ponto de Referência *</label>
+              <input id="cidRef" required maxlength="100" placeholder="Ex: Próximo à praça, portão verde">
+            </div>
+          </div>
+          <div style="font-size:0.74rem;color:#475569;margin-bottom:8px;">
+            Coordenadas GPS da doação: <strong id="cidCoordsDisplay">${draftCoords.lat}, ${draftCoords.lng}</strong>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Publicar Doação para os Catadores</button>
+        </form>
+
+        <div class="card-header" style="margin-top:6px;">
+          <h2>Doações em Andamento em Grajaú</h2>
+        </div>
+        <div class="list-container">${recentList}</div>
+      `;
+    }
+
+    function renderCatadoresDirectory(panel) {
+      const registeredCatadores = usersList
+        .filter(u => u.role === 'catador')
+        .map(u => ({
+          id: u.id,
+          nome: `${u.full_name} (ASCAMARG)`,
+          telefone: '55' + u.phone.replace(/\D/g, ''),
+          telefoneFormatado: u.phone,
+          regiao: `${u.bairro} e arredores`,
+          materiais: ['Garrafas PET', 'Papelão', 'Óleo de Cozinha', 'Lâmpadas'],
+          bio: 'Catador cadastrado na rede Grajaú Circular com destinação ao Ecoponto da Secretaria de Meio Ambiente.'
+        }));
+
+      const allCatadores = [...defaultCatadores, ...registeredCatadores];
+
+      const cardsHtml = allCatadores.map(c => {
+        const initials = c.nome.split(' ').slice(0, 2).map(n => n[0]).join('').toUpperCase();
+        const waMsg = encodeURIComponent(`Olá ${c.nome}! Vi seu contato no Grajaú Circular e gostaria de doar materiais recicláveis para coleta.`);
+        const matsHtml = c.materiais.map(m => `<span class="c-tag">${escapeHTML(m)}</span>`).join('');
+        return `
+          <div class="catador-card">
+            <div class="catador-top">
+              <div class="catador-avatar">${escapeHTML(initials)}</div>
+              <div>
+                <strong style="font-size:0.94rem;color:#0f172a;display:block;">${escapeHTML(c.nome)}</strong>
+                <span style="font-size:0.75rem;color:#059669;font-weight:700;">Atende: ${escapeHTML(c.regiao)}</span>
+              </div>
+            </div>
+            <p style="font-size:0.78rem;color:#475569;line-height:1.45;">${escapeHTML(c.bio)}</p>
+            <div class="catador-badges">${matsHtml}</div>
+            <div style="display:flex;gap:8px;margin-top:4px;">
+              <a class="btn btn-green btn-sm" style="flex:1;" href="https://wa.me/${c.telefone}?text=${waMsg}" target="_blank" rel="noopener">Chamar no WhatsApp (${escapeHTML(c.telefoneFormatado)})</a>
+              <button type="button" class="btn btn-outline btn-sm" onclick="switchPublicTab('doar')">Agendar no Mapa</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      panel.innerHTML = `
+        <div class="card-header">
+          <h2>Catadores de Grajaú • Associação ASCAMARG</h2>
+          <span class="badge st-concluida">${allCatadores.length} Ativos</span>
+        </div>
+        <p class="system-note">Fale diretamente com os catadores da associação de Grajaú ou com a equipe do Ecoponto da Secretaria de Meio Ambiente (Fazendinha).</p>
+        <div class="list-container" style="max-height:540px;">${cardsHtml}</div>
+      `;
+    }
+
+    function renderCatadorDespachoPanel(panel) {
+      const available = requestsList.filter(r => r.status === 'aguardando');
+      const activeJobs = requestsList.filter(r => r.status === 'em_atendimento');
+
+      if (activeSwipeIndex >= available.length) activeSwipeIndex = 0;
+      const currentCard = available[activeSwipeIndex];
+
+      let deckHtml = '';
+      if (currentCard) {
+        const refLat = userCoords ? userCoords.lat : SEC_MEIO_AMBIENTE.lat;
+        const refLng = userCoords ? userCoords.lng : SEC_MEIO_AMBIENTE.lng;
+        const dist = calcDistanceKm(refLat, refLng, currentCard.lat, currentCard.lng).toFixed(2);
+        const distLabel = userCoords ? `${dist.replace('.', ',')} km de você` : `${dist.replace('.', ',')} km do Ecoponto SEMMA`;
+
+        deckHtml = `
+          <div class="swipe-card">
+            <div class="dispatch-header">
+              <span class="priority-tag">${escapeHTML(currentCard.material)}</span>
+              <span class="dist-tag">${distLabel}</span>
+            </div>
+            <strong style="font-size:1.02rem;color:#0f172a;">#${escapeHTML(currentCard.id)} • ${escapeHTML(currentCard.bairro)}</strong>
+            <div class="item-meta">
+              <strong>Morador Doador:</strong> ${escapeHTML(currentCard.solicitante)}<br>
+              <strong>WhatsApp:</strong> ${escapeHTML(currentCard.telefone)}<br>
+              <strong>Material:</strong> ${escapeHTML(currentCard.quantidade)}<br>
+              <strong>Referência:</strong> ${escapeHTML(currentCard.referencia)}
+            </div>
+            <div class="dispatch-actions">
+              <button type="button" class="btn btn-outline btn-sm" onclick="skipSwipeCard()">Próxima (${available.length})</button>
+              <button type="button" class="btn btn-blue btn-sm" onclick="focusRequestOnMap('${currentCard.id}')">Ver no Mapa</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="acceptCollection('${currentCard.id}')">Recolher Doação</button>
+            </div>
+          </div>
+        `;
+      } else {
+        deckHtml = `<div class="system-note">Todas as doações publicadas pelos moradores já foram aceitas!</div>`;
+      }
+
+      const activeHtml = activeJobs.length > 0
+        ? activeJobs.map(job => `
+            <div class="item-card" style="border-left-color:#0033cc;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:0.86rem;">#${escapeHTML(job.id)} • ${escapeHTML(job.bairro)}</strong>
+                <span class="badge st-atendimento">Em Coleta</span>
+              </div>
+              <div class="item-meta">
+                <strong>Material:</strong> ${escapeHTML(job.material)} (${escapeHTML(job.quantidade)})<br>
+                <strong>Doador:</strong> ${escapeHTML(job.solicitante)} • ${escapeHTML(job.telefone)}<br>
+                <strong>Destino:</strong> Ecoponto Sec. Meio Ambiente (Fazendinha)
+              </div>
+              <div style="display:flex;gap:8px;margin-top:4px;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="focusRequestOnMap('${job.id}')">Localizar</button>
+                <button type="button" class="btn btn-green btn-sm" style="flex:1;" onclick="completeCollection('${job.id}')">Entregue no Ecoponto SEMMA</button>
+              </div>
+            </div>
+          `).join('')
+        : `<p class="item-meta">Nenhuma coleta em rota no momento.</p>`;
+
+      panel.innerHTML = `
+        <div class="card-header">
+          <h2>Painel do Catador • Recolher Doações</h2>
+          <span class="badge st-aguardando">${available.length} Disponível(is)</span>
+        </div>
+        ${deckHtml}
+        <div class="card-header" style="margin-top:8px;">
+          <h2>Coletas em Andamento (${activeJobs.length})</h2>
+        </div>
+        <div class="list-container">${activeHtml}</div>
+      `;
+    }
+
+    function syncDraftWithBairro(bairroName) {
+      const idx = bairrosList.findIndex(b => b.nome === bairroName);
+      if (idx !== -1) {
+        const quickSel = document.getElementById('bairroQuickSearch');
+        if (quickSel) quickSel.value = String(idx);
+        zoomToBairro(idx);
+        const el = document.getElementById('cidCoordsDisplay');
+        if (el) el.textContent = `${draftCoords.lat}, ${draftCoords.lng}`;
+      }
+    }
+
+    function submitCollectionRequest(e) {
+      e.preventDefault();
+      const newReq = {
+        id: 'DOA-' + Math.floor(1000 + Math.random() * 9000),
+        solicitante: sanitizeInput(document.getElementById('cidName').value, 80),
+        telefone: sanitizeInput(document.getElementById('cidPhone').value, 20),
+        bairro: sanitizeInput(document.getElementById('cidBairro').value, 60),
+        material: sanitizeInput(document.getElementById('cidMaterial').value, 50),
+        quantidade: sanitizeInput(document.getElementById('cidQty').value, 60),
+        referencia: sanitizeInput(document.getElementById('cidRef').value, 100),
+        status: 'aguardando',
+        lat: draftCoords.lat,
+        lng: draftCoords.lng,
+        catador: null,
+        criadoEm: new Date().toLocaleString('pt-BR')
+      };
+
+      requestsList.push(newReq);
+      saveAllState();
+      logSecurityEvent('NOVA_DOACAO', `Doação #${newReq.id} (${newReq.material}) em ${newReq.bairro}`);
+      renderDynamicPanel();
+      renderMapMarkers();
+      if (map) map.flyTo([newReq.lat, newReq.lng], 16);
+      showToast(`Doação #${newReq.id} publicada! Os catadores de Grajaú já podem visualizar.`);
+    }
+
+    function skipSwipeCard() { activeSwipeIndex++; renderDynamicPanel(); }
+
+    function focusRequestOnMap(reqId) {
+      const req = requestsList.find(r => r.id === reqId);
+      if (req && map && focusHaloLayer) {
+        focusHaloLayer.clearLayers();
+        L.circle([req.lat, req.lng], { radius: 180, color: '#059669', fillOpacity: 0.18 }).addTo(focusHaloLayer);
+        map.flyTo([req.lat, req.lng], 17);
+      }
+    }
+
+    function acceptCollection(reqId) {
+      const req = requestsList.find(r => r.id === reqId);
+      if (!req || req.status !== 'aguardando') return;
+      const catadorName = currentProfile ? currentProfile.full_name : 'Catador Associado (ASCAMARG)';
+      req.status = 'em_atendimento';
+      req.catador = catadorName;
+      lastMatchedRequest = req;
+      saveAllState();
+      renderDynamicPanel();
+      renderMapMarkers();
+
+      const distKm = calcDistanceKm(req.lat, req.lng, SEC_MEIO_AMBIENTE.lat, SEC_MEIO_AMBIENTE.lng).toFixed(2);
+      document.getElementById('matchDetails').innerHTML = `
+        <strong>Protocolo:</strong> #${escapeHTML(req.id)}<br>
+        <strong>Morador Doador:</strong> ${escapeHTML(req.solicitante)} (${escapeHTML(req.telefone)})<br>
+        <strong>Local de Retirada:</strong> ${escapeHTML(req.bairro)} — ${escapeHTML(req.referencia)}<br>
+        <strong>Material:</strong> ${escapeHTML(req.material)} (${escapeHTML(req.quantidade)})<br>
+        <strong>Destino Final:</strong> Ecoponto Secretaria Municipal de Meio Ambiente (Fazendinha) — ${distKm.replace('.', ',')} km
+      `;
+      document.getElementById('matchOverlay').hidden = false;
+    }
+
+    function closeMatchAndNavigate() {
+      document.getElementById('matchOverlay').hidden = true;
+      if (lastMatchedRequest && map && routeLayer) {
+        routeLayer.clearLayers();
+        const pts = userCoords
+          ? [[userCoords.lat, userCoords.lng], [lastMatchedRequest.lat, lastMatchedRequest.lng], [SEC_MEIO_AMBIENTE.lat, SEC_MEIO_AMBIENTE.lng]]
+          : [[lastMatchedRequest.lat, lastMatchedRequest.lng], [SEC_MEIO_AMBIENTE.lat, SEC_MEIO_AMBIENTE.lng]];
+        const line = L.polyline(pts, { color: '#059669', weight: 5, className: 'route-line-animated' }).addTo(routeLayer);
+        map.fitBounds(line.getBounds(), { padding: [50, 50] });
+      }
+    }
+
+    function completeCollection(reqId) {
+      const req = requestsList.find(r => r.id === reqId);
+      if (!req) return;
+      req.status = 'concluida';
+      req.concluidaEm = new Date().toLocaleString('pt-BR');
+      saveAllState();
+      if (routeLayer) routeLayer.clearLayers();
+      renderDynamicPanel();
+      renderMapMarkers();
+      showToast(`Coleta #${req.id} entregue no Ecoponto da Secretaria de Meio Ambiente!`);
+    }
+
+    // ================= 7) RENDERIZAÇÃO DA SUBPASTA /ADMIN =================
+    function renderAdminSubfolder() {
+      const drawer = document.getElementById('adminSubfolderContent');
+      const total = requestsList.length;
+      const aguardando = requestsList.filter(r => r.status === 'aguardando').length;
+      const emRota = requestsList.filter(r => r.status === 'em_atendimento').length;
+      const concluidas = requestsList.filter(r => r.status === 'concluida').length;
+
+      let tabContent = '';
+      if (currentAdminTab === 'kpis') {
+        const rows = requestsList.slice().reverse().map(r => `
+          <tr>
+            <td><strong>#${escapeHTML(r.id)}</strong><br><small>${escapeHTML(r.criadoEm)}</small></td>
+            <td>${escapeHTML(r.bairro)}<br><small>${escapeHTML(r.material)}</small></td>
+            <td>${escapeHTML(r.solicitante)}<br><small>${escapeHTML(r.telefone)}</small></td>
+            <td>${escapeHTML(r.status.toUpperCase())}</td>
+            <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteRequestAdmin('${r.id}')">Excluir</button></td>
+          </tr>
+        `).join('');
+
+        tabContent = `
+          <div class="kpi-grid" style="margin-bottom:10px;">
+            <div class="kpi"><strong>${total}</strong><span>Total</span></div>
+            <div class="kpi"><strong>${aguardando}</strong><span>Abertas</span></div>
+            <div class="kpi"><strong>${emRota}</strong><span>Em Coleta</span></div>
+            <div class="kpi"><strong>${concluidas}</strong><span>No Ecoponto</span></div>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>ID / Data</th><th>Bairro / Material</th><th>Doador</th><th>Status</th><th>Ação</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        `;
+      } else {
+        const logRows = securityLogs.map(l => `
+          <tr>
+            <td><small>${escapeHTML(l.timestamp)}</small></td>
+            <td><strong>${escapeHTML(l.action)}</strong></td>
+            <td>${escapeHTML(l.detail)}</td>
+          </tr>
+        `).join('');
+        tabContent = `
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Data/Hora</th><th>Evento</th><th>Detalhes</th></tr></thead>
+              <tbody>${logRows || '<tr><td colspan="3">Nenhum log registrado.</td></tr>'}</tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      drawer.innerHTML = `
+        <div class="subfolder-breadcrumb">
+          <span>Subpasta Restrita: <strong>grajau-circular / admin / semma-ascamarg</strong></span>
+          <span class="badge st-concluida">Acesso Restrito</span>
+        </div>
+        <div class="card-header">
+          <h2>Gestão Ecoponto SEMMA & ASCAMARG (/admin)</h2>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeAdminSubfolder()">Ocultar Subpasta</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="lockAdminSession()">Bloquear</button>
+          </div>
+        </div>
+        <div class="tabs-bar">
+          <button type="button" class="tab-btn ${currentAdminTab === 'kpis' ? 'active' : ''}" onclick="currentAdminTab='kpis';renderAdminSubfolder()">Doações & Ecoponto</button>
+          <button type="button" class="tab-btn ${currentAdminTab === 'logs' ? 'active' : ''}" onclick="currentAdminTab='logs';renderAdminSubfolder()">Histórico & Logs</button>
+        </div>
+        ${tabContent}
+      `;
+    }
+
+    function deleteRequestAdmin(reqId) {
+      requestsList = requestsList.filter(r => r.id !== reqId);
+      saveAllState();
+      renderAdminSubfolder();
+      renderDynamicPanel();
+      renderMapMarkers();
+      showToast(`Registro #${reqId} removido.`);
+    }
+
+    // ================= 8) INICIALIZAÇÃO SEGURA =================
+    document.addEventListener('DOMContentLoaded', () => {
+      populateBairroSelects();
+      updateSessionUI();
+      renderDynamicPanel();
+      initMap();
+      renderMapMarkers();
+      startLiveGpsTracking();
+      if (window.location.hash.toLowerCase() === '#admin') requestAdminSubfolder();
+    });
+  </script>
+</body>
+</html>
